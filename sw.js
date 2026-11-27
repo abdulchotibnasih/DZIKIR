@@ -1,6 +1,6 @@
 // Service worker Dzikir Harian
 // Naikkan angka versi setiap kali index.html diubah, supaya HP mengambil versi baru.
-const VERSION = 'dzikir-v1';
+const VERSION = 'dzikir-v2';
 const SHELL = [
   './',
   './index.html',
@@ -8,7 +8,12 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './amiri-400.woff2',
+  './amiri-700.woff2',
+  './jakarta-400.woff2',
+  './jakarta-600.woff2',
+  './jakarta-800.woff2'
 ];
 
 self.addEventListener('install', e => {
@@ -28,18 +33,6 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Font Google: pakai cache dulu, perbarui diam-diam di belakang
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(
-      caches.open(VERSION).then(async c => {
-        const hit = await c.match(req);
-        const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
-        return hit || net;
-      })
-    );
-    return;
-  }
-
   if (url.origin !== location.origin) return;
 
   // Halaman: coba internet dulu supaya selalu terbaru, kalau offline pakai cache
@@ -52,6 +45,6 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // File lain (ikon, manifest): cache dulu
+  // File lain (ikon, font, manifest): cache dulu
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
 });
