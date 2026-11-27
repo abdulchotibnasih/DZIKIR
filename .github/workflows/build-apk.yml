@@ -31,7 +31,7 @@ jobs:
       - name: Siapkan proyek Android
         run: |
           mkdir -p app/www
-          cp index.html manifest.json sw.js *.png app/www/
+          cp index.html manifest.json sw.js *.png *.woff2 app/www/
           cd app
           npm init -y > /dev/null
           npm install @capacitor/core@6.2.4 @capacitor/cli@6.2.4 @capacitor/android@6.2.4
@@ -40,6 +40,10 @@ jobs:
             "appId": "id.nas1h.dzikir",
             "appName": "Dzikir Harian",
             "webDir": "www",
+            "server": {
+              "url": "https://abdulchotibnasih.github.io/DZIKIR/",
+              "errorPath": "index.html"
+            },
             "android": { "backgroundColor": "#0e5e57" }
           }
           EOF
@@ -89,6 +93,18 @@ jobs:
           print("Ikon dan warna selesai")
           EOF
 
+      - name: Pasang kunci tanda tangan tetap
+        env:
+          KUNCI: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$KUNCI" ]; then
+            mkdir -p ~/.android
+            echo "$KUNCI" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
+            echo "Kunci tetap dipakai"
+          else
+            echo "::warning::Secret DEBUG_KEYSTORE belum diisi, APK ditandatangani kunci acak"
+          fi
+
       - name: Build APK
         working-directory: app/android
         run: |
@@ -108,5 +124,5 @@ jobs:
         with:
           tag_name: apk-v${{ github.run_number }}
           name: Dzikir Harian v1.${{ github.run_number }}
-          body: APK Dzikir Harian. Unduh file Dzikir-Harian.apk di bawah, lalu buka di HP Android untuk memasang.
+          body: APK Dzikir Harian. Unduh file Dzikir-Harian.apk di bawah, lalu buka di HP Android untuk memasang. Saat online, aplikasi otomatis memakai versi terbaru dari GitHub Pages.
           files: Dzikir-Harian.apk
