@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e5e57">
+<title>Dzikir Harian</title>
+<meta name="description" content="Dzikir pagi, petang, setelah sholat, dan tasbih digital.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dzikir">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, khusyuk, sedikit kata, banyak ruang.
+   IDEA: buku saku dzikir + untaian tasbih di genggaman.
+   PICTURE: pita atas bermotif bintang delapan; untaian 33 butir tasbih yang menyala saat diketuk.
+   COLOUR and TYPE: hijau-teal ubin masjid dominan, putih, aksen kunyit; Amiri untuk Arab, Plus Jakarta Sans untuk teks.
+   LAYOUT: satu kolom untuk HP, tab bawah, kartu dzikir dengan tombol hitung besar. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1615);--card:light-dark(#f3f7f6,#12211f);--line:light-dark(#dbe6e3,#20332f);
+--ink:light-dark(#14231f,#e9f1ef);--mut:light-dark(#5b6d68,#9fb3ae);
+--teal:#0e5e57;--teal2:light-dark(#0e5e57,#3fb3a2);--sun:#e3a22a;--sunink:light-dark(#8a5a00,#f2c063);
+--ar:30px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{position:relative;background:var(--teal);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(5vw,18px) 26px;overflow:hidden}
+.top svg.pat{position:absolute;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
+.top .row{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;max-width:720px;margin:auto}
+.top h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:6px 0 0;opacity:.85;font-size:14px}
+.top .hij{color:#f6cf7a;opacity:1}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff14;display:grid;place-items:center;color:#fff}
+main{max-width:720px;margin:auto;padding:18px max(4vw,14px) 24px}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin-bottom:6px}
+.prog .lbl{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:6px}
+.prog .lbl b{color:var(--ink)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal2),var(--sun));border-radius:9px;transition:width .4s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 14px;margin:0 0 14px;transition:opacity .3s}
+.card header{display:flex;align-items:center;gap:10px}
+.card h3{margin:0;font-size:16px;flex:1}
+.tag{flex:none;font-size:13px;font-weight:600;color:var(--sunink);background:light-dark(#fdf1d8,#3a2c0e);padding:3px 10px;border-radius:99px}
+.note{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.ar{font-family:Amiri,"Traditional Arabic",serif;font-size:var(--ar);line-height:2.05;text-align:right;margin:14px 0 6px;color:light-dark(#0b3f3a,#f1f6f4)}
+.la{margin:8px 0 0;font-style:italic;color:var(--teal2);font-size:15px}
+.tr{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.hide-la .la,.hide-tr .tr{display:none}
+.card footer{display:flex;align-items:center;gap:10px;margin-top:14px}
+.card small{flex:1;font-size:13px;color:var(--mut)}
+.tap{flex:none;min-width:104px;height:52px;border-radius:99px;border:0;background:var(--teal);color:#fff;font-weight:800;font-size:18px;padding:0 20px;font-variant-numeric:tabular-nums;transition:transform .08s}
+.tap:active{transform:scale(.94)}
+.minus{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:20px}
+.card.done{opacity:.6}
+.card.done .tap{background:var(--sun);color:#3a2600}
+.fin{display:none;text-align:center;padding:22px 16px;border-radius:20px;background:light-dark(#e7f3f0,#14302b);margin-bottom:14px}
+.fin.on{display:block}
+.fin b{display:block;font-family:Amiri,serif;font-size:30px;color:var(--teal2)}
+.fin span{font-size:15px;color:var(--mut)}
+.foot{font-size:13px;color:var(--mut);text-align:center;margin:18px 0 0}
+/* Tasbih */
+.tas{text-align:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.chip{flex:none;height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ring{display:block;width:min(86vw,360px);aspect-ratio:1;margin:6px auto 0;border:0;background:none;padding:0;border-radius:50%;touch-action:manipulation;user-select:none}
+.ring svg{width:100%;height:100%;display:block}
+.ring:active .core{transform:scale(.97)}
+.core{transform-origin:150px 150px;transition:transform .08s}
+.bead{fill:var(--line);transition:fill .2s}
+.bead.on{fill:var(--sun)}
+.ctrl{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ctrl button{height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px}
+.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mut)}
+.tgt{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tgt .chip{height:40px;padding:0 14px}
+/* Tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:light-dark(#ffffffee,#0b1615ee);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:56px;justify-content:center;border-radius:14px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
+nav.tabs a[aria-current=page]{color:var(--teal2);background:light-dark(#e7f3f0,#14302b)}
+nav.tabs svg{width:24px;height:24px}
+/* Pengaturan */
+.sheet{position:fixed;inset:0;z-index:20;background:#0008;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 12px;font-size:20px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:6px}
+.seg button{width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-family:Amiri,serif;font-size:18px}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.sw{width:56px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px #0004}
+.sw[aria-checked=true]{background:var(--teal)}.sw[aria-checked=true]::after{left:28px}
+.danger{margin-top:16px;width:100%;height:48px;border-radius:14px;border:1px solid #c0392b55;background:transparent;color:light-dark(#b03526,#ff8a7a);font-weight:600}
+.close{margin-top:10px;width:100%;height:48px;border-radius:14px;border:0;background:var(--teal);color:#fff;font-weight:800}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="pat" aria-hidden="true"><defs><pattern id="st" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4" transform="translate(28 28)"><rect x="-13" y="-13" width="26" height="26"/><rect x="-13" y="-13" width="26" height="26" transform="rotate(45)"/><circle r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#st)"/></svg>
+  <div class="row">
+    <div>
+      <h1 id="greet">Assalamu'alaikum</h1>
+      <p id="dates"></p>
+      <p class="hij" id="hijri"></p>
+    </div>
+    <button class="icon-btn" id="openSet" aria-label="Pengaturan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabs" aria-label="Menu">
+  <a href="#pagi" data-t="pagi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Pagi</a>
+  <a href="#petang" data-t="petang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Petang</a>
+  <a href="#sholat" data-t="sholat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V11a8 8 0 0 1 16 0v10M2 21h20M12 3V1M9 21v-5a3 3 0 0 1 6 0v5"/></svg>Sholat</a>
+  <a href="#tasbih" data-t="tasbih"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8" stroke-dasharray="0.1 4.1" stroke-width="3.6" stroke-linecap="round"/></svg>Tasbih</a>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="box">
+    <h2 id="setT">Pengaturan</h2>
+    <div class="opt"><span>Ukuran huruf Arab</span><div class="seg" id="fs"><button data-v="0">ع</button><button data-v="1" style="font-size:22px">ع</button><button data-v="2" style="font-size:26px">ع</button></div></div>
+    <div class="opt"><span>Tampilkan latin</span><button class="sw" role="switch" id="swLa" aria-label="Tampilkan latin"></button></div>
+    <div class="opt"><span>Tampilkan terjemahan</span><button class="sw" role="switch" id="swTr" aria-label="Tampilkan terjemahan"></button></div>
+    <div class="opt"><span>Getar saat target tercapai</span><button class="sw" role="switch" id="swVb" aria-label="Getar"></button></div>
+    <button class="danger" id="resetAll">Ulangi semua hitungan hari ini</button>
+    <button class="close" id="closeSet">Selesai</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const AK={t:`Ayat Kursi`,note:`Diawali ta'awudz: a'uudzu billaahi minasy syaithaanir rajiim.`,
+ar:`اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ`,
+la:`Allaahu laa ilaaha illaa huwal hayyul qayyuum, laa ta'khudzuhuu sinatuw wa laa naum, lahuu maa fis samaawaati wa maa fil ardh, man dzal ladzii yasyfa'u 'indahuu illaa bi idznih, ya'lamu maa baina aidiihim wa maa khalfahum, wa laa yuhiithuuna bi syai-im min 'ilmihii illaa bimaa syaa', wasi'a kursiyyuhus samaawaati wal ardh, wa laa ya-uuduhuu hifzhuhumaa, wa huwal 'aliyyul 'azhiim.`,
+id:`Allah, tidak ada tuhan selain Dia, Yang Mahahidup lagi terus-menerus mengurus makhluk-Nya. Dia tidak mengantuk dan tidak tidur. Milik-Nya apa yang ada di langit dan di bumi. Tidak ada yang dapat memberi syafaat di sisi-Nya tanpa izin-Nya. Dia mengetahui apa yang di hadapan dan di belakang mereka, sedangkan mereka tidak mengetahui sedikit pun dari ilmu-Nya kecuali yang Dia kehendaki. Kursi-Nya meliputi langit dan bumi, dan Dia tidak merasa berat memelihara keduanya. Dialah Yang Mahatinggi lagi Mahaagung.`};
+const BSM=`بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ `;
+const D={
+ak:AK,
+ikh:{t:`Surah Al-Ikhlas`,ar:BSM+`قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ ﴿٤﴾`,
+la:`Bismillaahir rahmaanir rahiim. Qul huwallaahu ahad. Allaahush shamad. Lam yalid wa lam yuulad. Wa lam yakul lahuu kufuwan ahad.`,
+id:`Katakanlah: Dialah Allah Yang Maha Esa. Allah tempat bergantung segala sesuatu. Dia tidak beranak dan tidak diperanakkan. Dan tidak ada satu pun yang setara dengan-Nya.`},
+fal:{t:`Surah Al-Falaq`,ar:BSM+`قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾`,
+la:`Bismillaahir rahmaanir rahiim. Qul a'uudzu bi rabbil falaq. Min syarri maa khalaq. Wa min syarri ghaasiqin idzaa waqab. Wa min syarrin naffaatsaati fil 'uqad. Wa min syarri haasidin idzaa hasad.`,
+id:`Katakanlah: Aku berlindung kepada Tuhan yang menguasai subuh, dari kejahatan makhluk-Nya, dari kejahatan malam apabila telah gelap gulita, dari kejahatan para peniup pada buhul-buhul, dan dari kejahatan orang yang dengki apabila ia dengki.`},
+nas:{t:`Surah An-Nas`,ar:BSM+`قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾`,
+la:`Bismillaahir rahmaanir rahiim. Qul a'uudzu bi rabbin naas. Malikin naas. Ilaahin naas. Min syarril waswaasil khannaas. Alladzii yuwaswisu fii shuduurin naas. Minal jinnati wan naas.`,
+id:`Katakanlah: Aku berlindung kepada Tuhan manusia, Raja manusia, sembahan manusia, dari kejahatan bisikan setan yang bersembunyi, yang membisikkan ke dalam dada manusia, dari golongan jin dan manusia.`},
+mulk:{t:`Ashbahnaa wa ashbahal mulku lillaah`,
+ar:`أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ`,
+la:`Ashbahnaa wa ashbahal mulku lillaah, wal hamdu lillaah, laa ilaaha illallaahu wahdahuu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'alaa kulli syai-in qadiir. Rabbi as-aluka khaira maa fii haadzal yaumi wa khaira maa ba'dah, wa a'uudzu bika min syarri maa fii haadzal yaumi wa syarri maa ba'dah. Rabbi a'uudzu bika minal kasali wa suu-il kibar. Rabbi a'uudzu bika min 'adzaabin fin naari wa 'adzaabin fil qabr.`,
+id:`Kami memasuki waktu pagi dan kerajaan menjadi milik Allah, segala puji bagi Allah. Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu. Wahai Tuhanku, aku memohon kebaikan hari ini dan sesudahnya, dan aku berlindung kepada-Mu dari keburukan hari ini dan sesudahnya. Wahai Tuhanku, aku berlindung kepada-Mu dari kemalasan dan keburukan di masa tua. Wahai Tuhanku, aku berlindung kepada-Mu dari azab neraka dan azab kubur.`,
+P:{t:`Amsainaa wa amsal mulku lillaah`,
+ar:`أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ`,
+la:`Amsainaa wa amsal mulku lillaah, wal hamdu lillaah, laa ilaaha illallaahu wahdahuu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'alaa kulli syai-in qadiir. Rabbi as-aluka khaira maa fii haadzihil lailati wa khaira maa ba'dahaa, wa a'uudzu bika min syarri maa fii haadzihil lailati wa syarri maa ba'dahaa. Rabbi a'uudzu bika minal kasali wa suu-il kibar. Rabbi a'uudzu bika min 'adzaabin fin naari wa 'adzaabin fil qabr.`,
+id:`Kami memasuki waktu petang dan kerajaan menjadi milik Allah, segala puji bagi Allah. Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu. Wahai Tuhanku, aku memohon kebaikan malam ini dan sesudahnya, dan aku berlindung kepada-Mu dari keburukan malam ini dan sesudahnya. Wahai Tuhanku, aku berlindung kepada-Mu dari kemalasan dan keburukan di masa tua. Wahai Tuhanku, aku berlindung kepada-Mu dari azab neraka dan azab kubur.`}},
+bika:{t:`Allaahumma bika ashbahnaa`,
+ar:`اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ`,
+la:`Allaahumma bika ashbahnaa, wa bika amsainaa, wa bika nahyaa, wa bika namuutu, wa ilaikan nusyuur.`,
+id:`Ya Allah, dengan-Mu kami memasuki pagi, dengan-Mu kami memasuki petang, dengan-Mu kami hidup, dengan-Mu kami mati, dan kepada-Mu kami dibangkitkan.`,
+P:{t:`Allaahumma bika amsainaa`,
+ar:`اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ`,
+la:`Allaahumma bika amsainaa, wa bika ashbahnaa, wa bika nahyaa, wa bika namuutu, wa ilaikal mashiir.`,
+id:`Ya Allah, dengan-Mu kami memasuki petang, dengan-Mu kami memasuki pagi, dengan-Mu kami hidup, dengan-Mu kami mati, dan kepada-Mu tempat kembali.`}},
+sayyid:{t:`Sayyidul Istighfar`,
+ar:`اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ`,
+la:`Allaahumma anta rabbii laa ilaaha illaa anta, khalaqtanii wa ana 'abduka, wa ana 'alaa 'ahdika wa wa'dika mastatha'tu, a'uudzu bika min syarri maa shana'tu, abuu-u laka bi ni'matika 'alayya, wa abuu-u bi dzanbii faghfir lii, fa innahuu laa yaghfirudz dzunuuba illaa anta.`,
+id:`Ya Allah, Engkau Tuhanku, tidak ada tuhan selain Engkau. Engkau menciptakanku dan aku hamba-Mu. Aku berada di atas janji dan ikrarku kepada-Mu semampuku. Aku berlindung kepada-Mu dari keburukan perbuatanku. Aku mengakui nikmat-Mu kepadaku dan aku mengakui dosaku, maka ampunilah aku. Sungguh tidak ada yang mengampuni dosa selain Engkau.`},
+afini:{t:`Allaahumma 'aafinii fii badanii`,
+ar:`اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَٰهَ إِلَّا أَنْتَ`,
+la:`Allaahumma 'aafinii fii badanii, allaahumma 'aafinii fii sam'ii, allaahumma 'aafinii fii basharii, laa ilaaha illaa anta. Allaahumma innii a'uudzu bika minal kufri wal faqr, wa a'uudzu bika min 'adzaabil qabr, laa ilaaha illaa anta.`,
+id:`Ya Allah, sehatkanlah badanku, pendengaranku, dan penglihatanku. Tidak ada tuhan selain Engkau. Ya Allah, aku berlindung kepada-Mu dari kekufuran dan kefakiran, dan aku berlindung kepada-Mu dari azab kubur. Tidak ada tuhan selain Engkau.`},
+afwa:{t:`Memohon ampunan dan keselamatan`,
+ar:`اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي`,
+la:`Allaahumma innii as-alukal 'afwa wal 'aafiyata fid dunyaa wal aakhirah. Allaahumma innii as-alukal 'afwa wal 'aafiyata fii diinii wa dunyaaya wa ahlii wa maalii. Allaahummastur 'auraatii wa aamin rau'aatii. Allaahummahfazhnii min baini yadayya wa min khalfii wa 'an yamiinii wa 'an syimaalii wa min fauqii, wa a'uudzu bi 'azhamatika an ughtaala min tahtii.`,
+id:`Ya Allah, aku memohon ampunan dan keselamatan di dunia dan akhirat. Ya Allah, aku memohon ampunan dan keselamatan dalam agamaku, duniaku, keluargaku, dan hartaku. Ya Allah, tutupilah auratku dan tenteramkan rasa takutku. Ya Allah, jagalah aku dari depan, belakang, kanan, kiri, dan atasku. Aku berlindung dengan keagungan-Mu agar tidak dicelakakan dari bawahku.`},
+bism:{t:`Bismillaahilladzii laa yadhurru`,
+ar:`بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ`,
+la:`Bismillaahilladzii laa yadhurru ma'asmihii syai-un fil ardhi wa laa fis samaa-i wa huwas samii'ul 'aliim.`,
+id:`Dengan nama Allah yang bersama nama-Nya tidak ada sesuatu pun di bumi maupun di langit yang dapat membahayakan, dan Dia Maha Mendengar lagi Maha Mengetahui.`},
+ridha:{t:`Radhiitu billaahi rabbaa`,
+ar:`رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا`,
+la:`Radhiitu billaahi rabbaa, wa bil islaami diinaa, wa bi muhammadin shallallaahu 'alaihi wa sallama nabiyyaa.`,
+id:`Aku rida Allah sebagai Tuhan, Islam sebagai agama, dan Muhammad ﷺ sebagai nabi.`},
+hayyu:{t:`Yaa Hayyu yaa Qayyuum`,
+ar:`يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ`,
+la:`Yaa hayyu yaa qayyuum, bi rahmatika astaghiits, ashlih lii sya'nii kullah, wa laa takilnii ilaa nafsii tharfata 'ain.`,
+id:`Wahai Yang Mahahidup, wahai Yang terus-menerus mengurus makhluk-Nya, dengan rahmat-Mu aku memohon pertolongan. Perbaikilah seluruh urusanku dan jangan Engkau serahkan aku kepada diriku sendiri walau sekejap mata.`},
+adada:{t:`Subhaanallaahi 'adada khalqih`,
+ar:`سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ`,
+la:`Subhaanallaahi wa bihamdih, 'adada khalqih, wa ridhaa nafsih, wa zinata 'arsyih, wa midaada kalimaatih.`,
+id:`Mahasuci Allah dan segala puji bagi-Nya, sebanyak bilangan makhluk-Nya, seridha diri-Nya, seberat timbangan 'Arsy-Nya, dan sebanyak tinta kalimat-Nya.`},
+kalim:{t:`A'uudzu bi kalimaatillaah`,
+ar:`أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ`,
+la:`A'uudzu bi kalimaatillaahit taammaati min syarri maa khalaq.`,
+id:`Aku berlindung dengan kalimat-kalimat Allah yang sempurna dari kejahatan makhluk yang Dia ciptakan.`},
+tahlil:{t:`Tahlil`,
+ar:`لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ`,
+la:`Laa ilaaha illallaahu wahdahuu laa syariika lah, lahul mulku wa lahul hamdu, wa huwa 'alaa kulli syai-in qadiir.`,
+id:`Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu.`},
+sbh:{t:`Subhaanallaahi wa bihamdih`,ar:`سُبْحَانَ اللَّهِ وَبِحَمْدِهِ`,la:`Subhaanallaahi wa bihamdih.`,id:`Mahasuci Allah dan segala puji bagi-Nya.`},
+istg100:{t:`Istighfar`,ar:`أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ`,la:`Astaghfirullaaha wa atuubu ilaih.`,id:`Aku memohon ampun kepada Allah dan bertobat kepada-Nya.`},
+istg:{t:`Istighfar`,ar:`أَسْتَغْفِرُ اللَّهَ`,la:`Astaghfirullaah.`,id:`Aku memohon ampun kepada Allah.`},
+salam:{t:`Allaahumma antas salaam`,ar:`اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ`,
+la:`Allaahumma antas salaam wa minkas salaam, tabaarakta yaa dzal jalaali wal ikraam.`,
+id:`Ya Allah, Engkaulah As-Salam (Pemberi keselamatan) dan dari-Mu keselamatan. Mahaberkah Engkau, wahai Pemilik keagungan dan kemuliaan.`},
+mani:{t:`Laa maani'a limaa a'thaita`,
+ar:`لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ`,
+la:`Laa ilaaha illallaahu wahdahuu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'alaa kulli syai-in qadiir. Allaahumma laa maani'a limaa a'thaita, wa laa mu'thiya limaa mana'ta, wa laa yanfa'u dzal jaddi minkal jadd.`,
+id:`Tidak ada tuhan selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu. Ya Allah, tidak ada yang dapat menghalangi apa yang Engkau berikan, tidak ada yang dapat memberi apa yang Engkau halangi, dan kekayaan tidak bermanfaat bagi pemiliknya di hadapan-Mu.`},
+tsb:{t:`Tasbih`,ar:`سُبْحَانَ اللَّهِ`,la:`Subhaanallaah.`,id:`Mahasuci Allah.`},
+thm:{t:`Tahmid`,ar:`الْحَمْدُ لِلَّهِ`,la:`Alhamdulillaah.`,id:`Segala puji bagi Allah.`},
+tkb:{t:`Takbir`,ar:`اللَّهُ أَكْبَرُ`,la:`Allaahu akbar.`,id:`Allah Mahabesar.`}
+};
+const MU=`HR. Abu Dawud, At-Tirmidzi`;
+const L={
+pagi:[['ak',1,`QS. Al-Baqarah: 255 · HR. An-Nasa'i`],['ikh',3,MU],['fal',3,MU],['nas',3,MU],['mulk',1,`HR. Muslim`],['bika',1,MU],['sayyid',1,`HR. Al-Bukhari`],['afini',3,`HR. Abu Dawud`],['afwa',1,`HR. Abu Dawud, Ibnu Majah`],['bism',3,MU],['ridha',3,MU],['hayyu',1,`HR. Al-Hakim`],['adada',3,`HR. Muslim`],['tahlil',10,`HR. Ahmad`],['sbh',100,`HR. Muslim`],['istg100',100,`HR. Muslim`]],
+petang:[['ak',1,`QS. Al-Baqarah: 255 · HR. An-Nasa'i`],['ikh',3,MU],['fal',3,MU],['nas',3,MU],['mulk',1,`HR. Muslim`],['bika',1,MU],['sayyid',1,`HR. Al-Bukhari`],['afini',3,`HR. Abu Dawud`],['afwa',1,`HR. Abu Dawud, Ibnu Majah`],['bism',3,MU],['ridha',3,MU],['hayyu',1,`HR. Al-Hakim`],['kalim',3,`HR. Muslim, At-Tirmidzi`],['tahlil',10,`HR. Ahmad`],['sbh',100,`HR. Muslim`]],
+sholat:[['istg',3,`HR. Muslim`],['salam',1,`HR. Muslim`],['mani',1,`HR. Al-Bukhari, Muslim`],['ak',1,`HR. An-Nasa'i`],['tsb',33,`HR. Muslim`],['thm',33,`HR. Muslim`],['tkb',33,`HR. Muslim`],['tahlil',1,`HR. Muslim · penyempurna 100`],['ikh',1,`HR. Abu Dawud`],['fal',1,`HR. Abu Dawud`],['nas',1,`HR. Abu Dawud`]]
+};
+const NAME={pagi:'Dzikir Pagi',petang:'Dzikir Petang',sholat:'Dzikir Setelah Sholat'};
+const PRE=[{k:'tsb',l:'Subhanallah',ar:'سُبْحَانَ اللَّهِ',n:33},{k:'thm',l:'Alhamdulillah',ar:'الْحَمْدُ لِلَّهِ',n:33},{k:'tkb',l:'Allahu Akbar',ar:'اللَّهُ أَكْبَرُ',n:34},{k:'ist',l:'Istighfar',ar:'أَسْتَغْفِرُ اللَّهَ',n:100},{k:'thl',l:'Laa ilaaha illallaah',ar:'لَا إِلَٰهَ إِلَّا اللَّهُ',n:100},{k:'shl',l:'Shalawat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',n:100},{k:'bbs',l:'Bebas',ar:'',n:0}];
+const TG=[33,34,99,100,1000,0];
+
+const $=s=>document.querySelector(s),app=$('#app');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let S={d:today(),c:{},ts:{p:'tsb',n:33,c:0,lap:0,tot:0},set:{fs:1,la:true,tr:true,vb:true}};
+try{const o=JSON.parse(localStorage.getItem('dzikir-v1'));if(o){S={...S,...o,set:{...S.set,...o.set},ts:{...S.ts,...o.ts}}}}catch(e){}
+if(S.d!==today()){S.d=today();S.c={};S.ts.tot=0;S.ts.lap=0;S.ts.c=0}
+const save=()=>{try{localStorage.setItem('dzikir-v1',JSON.stringify(S))}catch(e){}};
+const buzz=p=>{if(!S.set.vb)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
+
+function head(){
+  const d=new Date(),h=d.getHours();
+  $('#greet').textContent=h>=3&&h<11?'Selamat pagi':h<15&&h>=11?'Selamat siang':h>=15&&h<18?'Selamat sore':'Selamat malam';
+  $('#dates').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  try{$('#hijri').textContent=new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d).replace(/\s?(H|AH|SH)$/,'')+' H'}catch(e){}
+}
+function applySet(){
+  document.documentElement.style.setProperty('--ar',[26,32,38][S.set.fs]+'px');
+  document.body.classList.toggle('hide-la',!S.set.la);document.body.classList.toggle('hide-tr',!S.set.tr);
+  document.querySelectorAll('#fs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.set.fs));
+  $('#swLa').setAttribute('aria-checked',S.set.la);$('#swTr').setAttribute('aria-checked',S.set.tr);$('#swVb').setAttribute('aria-checked',S.set.vb);
+}
+const items=t=>L[t].map(([k,n,src],i)=>({...D[k],...(t==='petang'&&D[k].P||{}),n,src,u:t+':'+i}));
+
+function list(t){
+  const it=items(t);
+  app.innerHTML=`<div class="prog"><div class="lbl"><span><b>${NAME[t]}</b></span><span id="pc"></span></div><div class="bar"><i id="pb"></i></div></div>
+  <div class="fin" id="fin"><b>الْحَمْدُ لِلَّهِ</b><span>${NAME[t]} hari ini sudah selesai.</span></div>`+
+  it.map(x=>{const c=S.c[x.u]||0;return `<article class="card${c>=x.n?' done':''}" id="c-${x.u.replace(':','-')}">
+  <header><h3>${x.t}</h3><span class="tag">${x.n}×</span></header>
+  ${x.note?`<p class="note">${x.note}</p>`:''}
+  <p class="ar" dir="rtl" lang="ar">${x.ar}</p><p class="la">${x.la}</p><p class="tr">${x.id}</p>
+  <footer><small>${x.src}</small><button class="minus" data-m="${x.u}" aria-label="Kurangi satu">−</button><button class="tap" data-u="${x.u}" data-n="${x.n}">${c>=x.n?'✓ ':''}${Math.min(c,x.n)}/${x.n}</button></footer></article>`}).join('')+
+  `<p class="foot">Teks merujuk pada kitab Hisnul Muslim. Mohon cek kembali bersama guru atau ustadz.</p>`;
+  prog(t);
+}
+function prog(t){
+  const it=items(t),done=it.filter(x=>(S.c[x.u]||0)>=x.n).length;
+  $('#pc').textContent=done+' dari '+it.length+' selesai';$('#pb').style.width=(done/it.length*100)+'%';
+  $('#fin').classList.toggle('on',done===it.length);
+}
+function tapCard(b,delta){
+  const u=b.dataset.u||b.dataset.m,t=u.split(':')[0],x=items(t).find(i=>i.u===u),card=b.closest('.card');
+  let c=(S.c[u]||0)+delta;c=Math.max(0,Math.min(x.n,c));S.c[u]=c;save();
+  const btn=card.querySelector('.tap');btn.textContent=(c>=x.n?'✓ ':'')+c+'/'+x.n;
+  const was=card.classList.contains('done');card.classList.toggle('done',c>=x.n);
+  if(delta>0)buzz(c>=x.n?[40,60,40]:12);
+  if(c>=x.n&&!was){prog(t);const nx=[...document.querySelectorAll('.card:not(.done)')].find(e=>e.compareDocumentPosition(card)&Node.DOCUMENT_POSITION_PRECEDING)||document.querySelector('.card:not(.done)');
+    setTimeout(()=>{(nx||$('#fin')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})},350)}
+  else prog(t);
+}
+
+function tasbih(){
+  const p=PRE.find(x=>x.k===S.ts.p)||PRE[0],N=33,R=128;
+  const beads=Array.from({length:N},(_,i)=>{const a=(i/N)*Math.PI*2-Math.PI/2;return `<circle class="bead" cx="${(150+R*Math.cos(a)).toFixed(1)}" cy="${(150+R*Math.sin(a)).toFixed(1)}" r="9.5"/>`}).join('');
+  app.innerHTML=`<section class="tas">
+  <div class="chips" role="group" aria-label="Pilih bacaan">${PRE.map(x=>`<button class="chip" data-p="${x.k}" aria-pressed="${x.k===p.k}">${x.l}</button>`).join('')}</div>
+  <button class="ring" id="ring" aria-label="Ketuk untuk menghitung"><svg viewBox="0 0 300 300">${beads}
+   <g class="core"><circle cx="150" cy="150" r="104" fill="var(--teal)"/><circle cx="150" cy="150" r="104" fill="none" stroke="#ffffff22" stroke-width="2"/>
+   <text x="150" y="${p.ar?112:120}" text-anchor="middle" fill="#f6cf7a" style="font:700 ${p.ar.length>16?17:22}px Amiri,serif" direction="rtl">${p.ar}</text>
+   <text id="cnt" x="150" y="172" text-anchor="middle" fill="#fff" style="font:800 58px 'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums">0</text>
+   <text id="of" x="150" y="202" text-anchor="middle" fill="#ffffffb0" style="font:600 15px 'Plus Jakarta Sans',sans-serif"></text></g></svg></button>
+  <div class="tgt" role="group" aria-label="Target">${TG.map(n=>`<button class="chip" data-g="${n}" aria-pressed="${n===S.ts.n}">${n||'∞'}</button>`).join('')}</div>
+  <div class="ctrl"><button id="undo">− Kurangi</button><button id="rst">Ulangi hitungan</button></div>
+  <div class="stats"><div><b id="sLap">0</b><span>Putaran</span></div><div><b id="sTot">0</b><span>Total hari ini</span></div><div><b id="sTg">${S.ts.n||'∞'}</b><span>Target</span></div></div>
+  </section>`;
+  drawT();
+}
+function drawT(){
+  const {c,n,lap,tot}=S.ts;$('#cnt').textContent=c;$('#of').textContent=n?'dari '+n:'tanpa target';
+  const lit=n?Math.round(c/n*33):c%34;
+  document.querySelectorAll('.bead').forEach((b,i)=>b.classList.toggle('on',i<lit));
+  $('#sLap').textContent=lap;$('#sTot').textContent=tot;
+}
+function countT(d){
+  const t=S.ts;if(d<0){if(t.c>0){t.c--;t.tot=Math.max(0,t.tot-1)}}else{t.c++;t.tot++;
+    if(t.n&&t.c>=t.n){t.lap++;t.c=0;buzz([60,80,60]);toast('Satu putaran selesai · '+t.n+'×')}else buzz(10)}
+  save();drawT();
+}
+
+let cur='';
+function route(){
+  let t=location.hash.slice(1);
+  if(!['pagi','petang','sholat','tasbih'].includes(t)){const h=new Date().getHours();t=h>=3&&h<11?'pagi':h>=15||h<3?'petang':'sholat'}
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(t===cur)return;cur=t;t==='tasbih'?tasbih():list(t);window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs a').forEach(a=>a.addEventListener('click',()=>{if(a.dataset.t===cur)window.scrollTo({top:0,behavior:'smooth'})}));
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.u)tapCard(b,1);else if(b.dataset.m)tapCard(b,-1);
+  else if(b.id==='ring')countT(1);else if(b.id==='undo')countT(-1);
+  else if(b.id==='rst'){S.ts.c=0;save();drawT();toast('Hitungan diulang')}
+  else if(b.dataset.p){const p=PRE.find(x=>x.k===b.dataset.p);S.ts.p=p.k;S.ts.n=p.n;S.ts.c=0;S.ts.lap=0;save();tasbih()}
+  else if(b.dataset.g!==undefined){S.ts.n=+b.dataset.g;S.ts.c=0;save();tasbih()}
+});
+document.addEventListener('keydown',e=>{if(cur==='tasbih'&&(e.key===' '||e.key==='Enter')&&!$('#sheet').classList.contains('on')&&document.activeElement.id!=='ring'&&!document.activeElement.closest('button')){e.preventDefault();countT(1)}});
+
+const sh=$('#sheet');
+$('#openSet').onclick=()=>{sh.classList.add('on');$('#closeSet').focus()};
+$('#closeSet').onclick=()=>sh.classList.remove('on');
+sh.addEventListener('click',e=>{if(e.target===sh)sh.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sh.classList.remove('on')});
+$('#fs').onclick=e=>{const b=e.target.closest('button');if(b){S.set.fs=+b.dataset.v;save();applySet()}};
+$('#swLa').onclick=()=>{S.set.la=!S.set.la;save();applySet()};
+$('#swTr').onclick=()=>{S.set.tr=!S.set.tr;save();applySet()};
+$('#swVb').onclick=()=>{S.set.vb=!S.set.vb;save();applySet();if(S.set.vb)buzz(30)};
+let arm=0;$('#resetAll').onclick=e=>{if(!arm){arm=1;e.target.textContent='Ketuk sekali lagi untuk memastikan';setTimeout(()=>{arm=0;e.target.textContent='Ulangi semua hitungan hari ini'},3000);return}
+  arm=0;S.c={};S.ts={...S.ts,c:0,lap:0,tot:0};save();e.target.textContent='Ulangi semua hitungan hari ini';const k=cur;cur='';location.hash=k;route();sh.classList.remove('on');toast('Semua hitungan diulang')};
+
+window.addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.d!==today()){S.d=today();S.c={};S.ts.tot=0;S.ts.lap=0;S.ts.c=0;save();head();const k=cur;cur='';location.hash=k;route()}});
+head();applySet();route();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+</script>
+</body>
+</html>
